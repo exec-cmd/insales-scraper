@@ -1,71 +1,84 @@
-[English](README.md) · Русский
+<div align="center">
 
-<p align="center">
-  <img src="assets/logo.svg" width="128" alt="Логотип Inscrap">
+<h1>Inscrap</h1>
+<img src="assets/logo.svg" alt="Логотип Inscrap" width="128" />
+
+<p>Выгрузка каталога любого магазина на <a href="https://www.insales.ru/">InSales</a> в JSON, CSV, XLSX или TXT одной командой.</p>
+
+<p>
+  <a href="https://github.com/exec-cmd/insales-scraper/actions/workflows/ci.yml"><img src="https://github.com/exec-cmd/insales-scraper/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.13%2B-3776AB?logo=python&logoColor=white" alt="Python 3.13+" /></a>
+  <a href="https://github.com/exec-cmd/insales-scraper/releases"><img src="https://img.shields.io/github/v/release/exec-cmd/insales-scraper" alt="Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/лицензия-MIT-lightgrey" alt="Лицензия: MIT" /></a>
 </p>
 
-# Inscrap
+<p>
+  <a href="README.md">English</a> · <strong>Русский</strong>&nbsp;|&nbsp;<a href="#установка">Установка</a> · <a href="#использование">Использование</a> · <a href="https://github.com/exec-cmd/insales-scraper/releases">Релизы</a>
+</p>
 
-[![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-blue)](https://www.python.org/)
-[![Версия](https://img.shields.io/badge/версия-1.3.0-green)](pyproject.toml)
-[![Лицензия: MIT](https://img.shields.io/badge/лицензия-MIT-lightgrey)](LICENSE)
+</div>
 
-**Выгрузка каталога любого магазина на [InSales](https://www.insales.ru/) в JSON, CSV, XLSX или TXT одной командой.**
+## О программе
 
-Inscrap берёт ссылки на товары из `sitemap.xml` магазина, запрашивает каждый
-товар через его JSON-эндпоинт и сохраняет названия, описания, цены, остатки,
-изображения и варианты в файл. Выгрузку можно запускать по расписанию, а в Linux
-установить как пользовательский сервис systemd.
+Inscrap берёт ссылки на товары из `sitemap.xml` магазина на InSales, запрашивает каждый товар через его JSON-эндпоинт и сохраняет названия, описания, цены, остатки, изображения и варианты в файл.
 
-## Содержание
+- **Несколько форматов выгрузки.** Сохранение в `.json`, `.csv`, `.xlsx` или `.txt` — формат выбирается по расширению файла.
+- **Параллельная загрузка и повторы.** Настраиваемое число одновременных запросов (`-c`), повторов (`-r`), поддержка прокси (`-p`) и режима остановки при первой ошибке (`-f`).
+- **Сменные HTTP-транспорты.** Выбор между `httpx` (по умолчанию) и `curl_cffi` через `-t`.
+- **Расписание и автозапуск.** Повторные запуски с заданным интервалом (`--count` / `--interval`) или установка пользовательского сервиса systemd в Linux (`inscrap install-service`).
 
-- [Быстрый старт](#быстрый-старт)
-- [Установка](#установка)
-- [Использование](#использование)
-- [Расписание и автозапуск](#расписание-и-автозапуск)
-- [Что попадёт в выгрузку](#что-попадёт-в-выгрузку)
-- [Как это работает](#как-это-работает)
-- [Разработка](#разработка)
+## Скриншоты
 
-## Быстрый старт
+<p align="center">
+  <img src="assets/screenshots/scrape.png" alt="Процесс выгрузки и итоговая статистика Inscrap" width="820" />
+</p>
 
-Нужны Python 3.13+ и, желательно, [uv](https://docs.astral.sh/uv/).
-
-Из клонированного репозитория, без установки:
-
-```bash
-uv run inscrap run https://shop.example.com -o products.xlsx
-```
-
-Вместо адреса магазина можно передать ссылку на sitemap:
-
-```bash
-uv run inscrap run https://shop.example.com/sitemap.xml
-```
-
-Без `-o` результат сохранится в `output.json` в текущем каталоге.
+<p align="center">
+  <img src="assets/screenshots/cli.png" alt="Параметры CLI и HTTP-транспорты Inscrap" width="820" />
+</p>
 
 ## Установка
 
-Установка как глобального инструмента `uv` — `inscrap` будет доступен из любого каталога:
+### Linux / macOS
 
-```bash
-uv tool install .
-inscrap run --help   # проверка
+```sh
+curl -fsSL https://raw.githubusercontent.com/exec-cmd/insales-scraper/main/install.sh | sh
 ```
 
-Либо соберите wheel и установите его:
+### Windows (PowerShell)
 
-```bash
-uv build
-uv tool install dist/insales_scraper-1.3.0-py3-none-any.whl
+```powershell
+irm https://raw.githubusercontent.com/exec-cmd/insales-scraper/main/install.ps1 | iex
 ```
 
-Удаление:
+Установщик проверяет наличие [uv](https://docs.astral.sh/uv/) (при отсутствии предложит установить его) и ставит последний wheel из GitHub Releases как изолированный инструмент `uv`.
 
-```bash
-uv tool uninstall insales-scraper
-```
+### Другие способы
+
+Требуются Python 3.13+ и [uv](https://docs.astral.sh/uv/).
+
+- **Из wheel-файла в GitHub Releases:** скачайте `insales_scraper-<версия>-py3-none-any.whl` со страницы [Релизов](https://github.com/exec-cmd/insales-scraper/releases) и выполните:
+  ```bash
+  uv tool install ./insales_scraper-<версия>-py3-none-any.whl
+  ```
+- **Из клонированного репозитория (глобальный инструмент):**
+  ```bash
+  uv tool install .
+  inscrap run --help
+  ```
+- **Локальная сборка wheel:**
+  ```bash
+  uv build
+  uv tool install dist/insales_scraper-1.3.0-py3-none-any.whl
+  ```
+- **Запуск без установки (из клонированного репозитория):**
+  ```bash
+  uv run inscrap run https://shop.example.com -o products.xlsx
+  ```
+- **Удаление:**
+  ```bash
+  uv tool uninstall insales-scraper
+  ```
 
 ## Использование
 
@@ -76,13 +89,14 @@ inscrap install-service URL [OPTIONS]    # запуск как сервис syst
 inscrap uninstall                        # удалить этот сервис
 ```
 
-Формат результата определяется расширением файла:
+Можно передать как адрес магазина, так и прямую ссылку на `sitemap.xml`. Формат результата определяется расширением файла (без `-o` результат сохраняется в `output.json`):
 
 ```bash
 inscrap run https://shop.example.com -o products.json
 inscrap run https://shop.example.com -o products.csv
 inscrap run https://shop.example.com -o products.xlsx
 inscrap run https://shop.example.com -o products.txt
+inscrap run https://shop.example.com/sitemap.xml
 ```
 
 > [!NOTE]
@@ -90,7 +104,7 @@ inscrap run https://shop.example.com -o products.txt
 
 ### Параметры
 
-`run` и `install-service` принимают одни и те же параметры.
+`run` и `install-service` принимают одни и те же параметры:
 
 | Параметр | Что делает | По умолчанию |
 | --- | --- | --- |
@@ -109,19 +123,15 @@ inscrap run https://shop.example.com -o products.txt
 inscrap run https://shop.example.com -c 10 -r 3 -o catalog.csv
 ```
 
-## Расписание и автозапуск
+### Расписание и автозапуск
 
-`--count` выполняет выгрузку несколько раз подряд с паузой `--interval` секунд.
-**Каждый запуск перезаписывает выходной файл**, поэтому в нём всегда последний снимок:
+`--count` выполняет выгрузку несколько раз подряд с паузой `--interval` секунд. **Каждый запуск перезаписывает выходной файл**, поэтому в нём всегда последний снимок:
 
 ```bash
 inscrap run https://shop.example.com -o data/catalog.json --count 24 --interval 3600
 ```
 
-В Linux с systemd `install-service` принимает те же аргументы, что и `run`, и
-записывает пользовательский юнит в `~/.config/systemd/user/inscrap.service`.
-Сразу после этого юнит включается и запускается. Команда `inscrap` должна быть в `PATH`,
-поэтому сначала установите инструмент через `uv tool install .`.
+В Linux с systemd `install-service` записывает пользовательский юнит в `~/.config/systemd/user/inscrap.service`, включает и сразу запускает его (команда `inscrap` должна быть в `PATH`):
 
 ```bash
 inscrap install-service https://shop.example.com -o data/catalog.csv --count 24 --interval 3600
@@ -130,11 +140,9 @@ inscrap uninstall
 
 Юнит перезапускается при сбое. Обе команды вызывают `systemctl --user`.
 
-## Что попадёт в выгрузку
+### Что попадёт в выгрузку
 
-Для каждого товара сохраняются идентификатор, название, описание, ссылка,
-наличие, изображения и варианты. У варианта — свои идентификатор, название,
-SKU, штрихкод, наличие, остаток, цена и старая цена.
+Для каждого товара сохраняются идентификатор, название, описание, ссылка, наличие, изображения и варианты. У варианта — свои идентификатор, название, SKU, штрихкод, наличие, остаток, цена и старая цена.
 
 | Формат | Структура |
 | --- | --- |
@@ -142,26 +150,9 @@ SKU, штрихкод, наличие, остаток, цена и старая 
 | CSV / XLSX | Одна строка на вариант; поля товара повторяются в каждой строке. Изображения объединены через `; `. |
 | TXT | Текстовое представление каждого товара. |
 
-## Как это работает
+### Как это работает
 
 1. Открывает переданный `sitemap.xml` (для адреса магазина добавляет `/sitemap.xml`).
 2. Оставляет ссылки, содержащие `/product/`.
 3. Запрашивает JSON каждого товара, добавляя `.json` к его URL.
 4. Сохраняет загруженные товары. Товары с ошибками по умолчанию пропускаются и учитываются в итоговой статистике; с `--fail-fast` выгрузка прерывается.
-
-## Разработка
-
-```bash
-uv sync
-uv run pytest
-make fmt   # ruff format + check --fix
-make chk   # fmt, затем pytest
-```
-
-Стек: [Typer](https://typer.tiangolo.com/) и [Rich](https://github.com/Textualize/rich) (CLI),
-[httpx](https://www.python-httpx.org/) / [curl-cffi](https://github.com/lexiforest/curl_cffi) (HTTP),
-[polars](https://pola.rs/) и [xlsxwriter](https://xlsxwriter.readthedocs.io/) (экспорт).
-
-## Лицензия
-
-[MIT](LICENSE)

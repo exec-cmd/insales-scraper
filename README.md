@@ -1,88 +1,102 @@
-English · [Русский](README.RU.md)
+<div align="center">
 
-<p align="center">
-  <img src="assets/logo.svg" width="128" alt="Inscrap logo">
+<h1>Inscrap</h1>
+<img src="assets/logo.svg" alt="Inscrap logo" width="128" />
+
+<p>Export a product catalog from any <a href="https://www.insales.ru/">InSales</a> store to JSON, CSV, XLSX, or TXT with a single command.</p>
+
+<p>
+  <a href="https://github.com/exec-cmd/insales-scraper/actions/workflows/ci.yml"><img src="https://github.com/exec-cmd/insales-scraper/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.13%2B-3776AB?logo=python&logoColor=white" alt="Python 3.13+" /></a>
+  <a href="https://github.com/exec-cmd/insales-scraper/releases"><img src="https://img.shields.io/github/v/release/exec-cmd/insales-scraper" alt="Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="License: MIT" /></a>
 </p>
 
-# Inscrap
+<p>
+  <strong>English</strong> · <a href="README.RU.md">Русский</a>&nbsp;|&nbsp;<a href="#install">Install</a> · <a href="#usage">Usage</a> · <a href="https://github.com/exec-cmd/insales-scraper/releases">Releases</a>
+</p>
 
-[![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-blue)](https://www.python.org/)
-[![Version](https://img.shields.io/badge/version-1.3.0-green)](pyproject.toml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
+</div>
 
-**Export a product catalog from any [InSales](https://www.insales.ru/) store to JSON, CSV, XLSX, or TXT with a single command.**
+## About
 
-Inscrap reads product URLs from the store's `sitemap.xml`, fetches each product
-through its JSON endpoint, and saves titles, descriptions, prices, stock levels,
-images, and variants to a file. It can run on a schedule and install itself as a
-systemd user service on Linux.
+Inscrap reads product URLs from an InSales store's `sitemap.xml`, fetches each product through its JSON endpoint, and saves titles, descriptions, prices, stock levels, images, and variants to a file.
 
-## Contents
+- **Multiple export formats.** Save directly to `.json`, `.csv`, `.xlsx`, or `.txt` based on the output file extension.
+- **Concurrent scraping with retries.** Tune simultaneous requests (`-c`), retries (`-r`), proxies (`-p`), and fail-fast behavior (`-f`).
+- **Pluggable HTTP transports.** Switch between `httpx` (default) and `curl_cffi` via `-t`.
+- **Scheduled runs and autostart.** Repeat scrapes on an interval (`--count` / `--interval`) or install a systemd user service on Linux (`inscrap install-service`).
 
-- [Quick start](#quick-start)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Scheduled runs and autostart](#scheduled-runs-and-autostart)
-- [Exported data](#exported-data)
-- [How it works](#how-it-works)
-- [Development](#development)
+## Screenshots
 
-## Quick start
+<p align="center">
+  <img src="assets/screenshots/scrape.png" alt="Inscrap scraping progress and summary" width="820" />
+</p>
 
-Requirements: Python 3.13+ and [uv](https://docs.astral.sh/uv/) (recommended).
+<p align="center">
+  <img src="assets/screenshots/cli.png" alt="Inscrap CLI options and HTTP transports" width="820" />
+</p>
 
-From a cloned repository, no installation needed:
+## Install
 
-```bash
-uv run inscrap run https://shop.example.com -o products.xlsx
+### Linux / macOS
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/exec-cmd/insales-scraper/main/install.sh | sh
 ```
 
-You can pass the sitemap URL instead of the store URL:
+### Windows (PowerShell)
 
-```bash
-uv run inscrap run https://shop.example.com/sitemap.xml
+```powershell
+irm https://raw.githubusercontent.com/exec-cmd/insales-scraper/main/install.ps1 | iex
 ```
 
-Without `-o`, the result is saved to `output.json` in the current directory.
+The installer checks for [uv](https://docs.astral.sh/uv/) (offering to install it if missing) and installs the latest release wheel as an isolated `uv` tool.
 
-## Installation
+### Other methods
 
-Install as a global `uv` tool to run `inscrap` from any directory:
+Requires Python 3.13+ and [uv](https://docs.astral.sh/uv/).
 
-```bash
-uv tool install .
-inscrap run --help   # verify
-```
-
-Or build a wheel and install it:
-
-```bash
-uv build
-uv tool install dist/insales_scraper-1.3.0-py3-none-any.whl
-```
-
-Uninstall:
-
-```bash
-uv tool uninstall insales-scraper
-```
+- **From a GitHub Release wheel:** download `insales_scraper-<version>-py3-none-any.whl` from [Releases](https://github.com/exec-cmd/insales-scraper/releases) and run:
+  ```bash
+  uv tool install ./insales_scraper-<version>-py3-none-any.whl
+  ```
+- **From a cloned repository (global tool):**
+  ```bash
+  uv tool install .
+  inscrap run --help
+  ```
+- **Build wheel locally:**
+  ```bash
+  uv build
+  uv tool install dist/insales_scraper-1.3.0-py3-none-any.whl
+  ```
+- **Run without installing (from a cloned repo):**
+  ```bash
+  uv run inscrap run https://shop.example.com -o products.xlsx
+  ```
+- **Uninstall:**
+  ```bash
+  uv tool uninstall insales-scraper
+  ```
 
 ## Usage
 
 ```bash
 inscrap run URL [OPTIONS]
-inscrap transport                 # list available HTTP transports
+inscrap transport                       # list available HTTP transports
 inscrap install-service URL [OPTIONS]   # run as a systemd user service (Linux)
-inscrap uninstall                 # remove that service
+inscrap uninstall                       # remove that service
 ```
 
-The output format follows the file extension:
+You can pass either the store URL or a direct `sitemap.xml` URL. The output format follows the file extension (without `-o`, the result is saved to `output.json`):
 
 ```bash
 inscrap run https://shop.example.com -o products.json
 inscrap run https://shop.example.com -o products.csv
 inscrap run https://shop.example.com -o products.xlsx
 inscrap run https://shop.example.com -o products.txt
+inscrap run https://shop.example.com/sitemap.xml
 ```
 
 > [!NOTE]
@@ -90,7 +104,7 @@ inscrap run https://shop.example.com -o products.txt
 
 ### Options
 
-`run` and `install-service` accept the same options.
+`run` and `install-service` accept the same options:
 
 | Option | Description | Default |
 | --- | --- | --- |
@@ -109,20 +123,15 @@ For large catalogs, raise concurrency gradually to avoid overloading the store:
 inscrap run https://shop.example.com -c 10 -r 3 -o catalog.csv
 ```
 
-## Scheduled runs and autostart
+### Scheduled runs and autostart
 
-`--count` runs the scrape several times in a row, waiting `--interval` seconds
-between runs. **Each run overwrites the output file**, so the file always holds
-the latest snapshot:
+`--count` runs the scrape several times in a row, waiting `--interval` seconds between runs. **Each run overwrites the output file**, so the file always holds the latest snapshot:
 
 ```bash
 inscrap run https://shop.example.com -o data/catalog.json --count 24 --interval 3600
 ```
 
-On Linux with systemd, `install-service` takes the same arguments as `run` and
-writes a user unit to `~/.config/systemd/user/inscrap.service`. It enables and
-starts the unit right away. The command must be on `PATH`, so install the tool
-with `uv tool install .` first.
+On Linux with systemd, `install-service` writes a user unit to `~/.config/systemd/user/inscrap.service`, enables it, and starts it right away (`inscrap` must be on `PATH`):
 
 ```bash
 inscrap install-service https://shop.example.com -o data/catalog.csv --count 24 --interval 3600
@@ -131,11 +140,9 @@ inscrap uninstall
 
 The unit restarts on failure. Both commands call `systemctl --user`.
 
-## Exported data
+### Exported data
 
-Each product has an ID, title, description, URL, availability, images, and
-variants. Each variant has its own ID, title, SKU, barcode, availability,
-quantity, price, and old price.
+Each product includes ID, title, description, URL, availability, images, and variants. Each variant includes ID, title, SKU, barcode, availability, quantity, price, and old price.
 
 | Format | Layout |
 | --- | --- |
@@ -143,26 +150,9 @@ quantity, price, and old price.
 | CSV / XLSX | One row per variant; product fields repeat on each row. Images are joined with `; `. |
 | TXT | Text representation of each product. |
 
-## How it works
+### How it works
 
 1. Opens the given `sitemap.xml` (for a store URL, appends `/sitemap.xml`).
 2. Keeps links containing `/product/`.
 3. Requests each product's JSON by appending `.json` to its URL.
 4. Saves the loaded products. Failed products are skipped by default and counted in the final summary; use `--fail-fast` to abort instead.
-
-## Development
-
-```bash
-uv sync
-uv run pytest
-make fmt   # ruff format + check --fix
-make chk   # fmt, then pytest
-```
-
-Built with [Typer](https://typer.tiangolo.com/) and [Rich](https://github.com/Textualize/rich) (CLI),
-[httpx](https://www.python-httpx.org/) / [curl-cffi](https://github.com/lexiforest/curl_cffi) (HTTP),
-and [polars](https://pola.rs/) / [xlsxwriter](https://xlsxwriter.readthedocs.io/) (export).
-
-## License
-
-[MIT](LICENSE)
