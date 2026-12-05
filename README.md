@@ -1,21 +1,20 @@
 <div align="center">
+  <img src="assets/logo.svg" alt="Inscrap logo" width="128" />
+  <h1>Inscrap</h1>
+  <p>Export a product catalog from any <a href="https://www.insales.ru/">InSales</a> store to JSON, CSV, XLSX, or TXT with a single command.</p>
 
-<h1>Inscrap</h1>
-<img src="assets/logo.svg" alt="Inscrap logo" width="128" />
+  <p>
+    <a href="https://github.com/exec-cmd/insales-scraper/actions/workflows/ci.yml"><img src="https://github.com/exec-cmd/insales-scraper/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+    <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.13%2B-3776AB?logo=python&logoColor=white" alt="Python 3.13+" /></a>
+    <a href="https://github.com/exec-cmd/insales-scraper/releases"><img src="https://img.shields.io/github/v/release/exec-cmd/insales-scraper" alt="Release" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="License: MIT" /></a>
+  </p>
 
-<p>Export a product catalog from any <a href="https://www.insales.ru/">InSales</a> store to JSON, CSV, XLSX, or TXT with a single command.</p>
-
-<p>
-  <a href="https://github.com/exec-cmd/insales-scraper/actions/workflows/ci.yml"><img src="https://github.com/exec-cmd/insales-scraper/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.13%2B-3776AB?logo=python&logoColor=white" alt="Python 3.13+" /></a>
-  <a href="https://github.com/exec-cmd/insales-scraper/releases"><img src="https://img.shields.io/github/v/release/exec-cmd/insales-scraper" alt="Release" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="License: MIT" /></a>
-</p>
-
-<p>
-  <strong>English</strong> · <a href="README.RU.md">Русский</a>&nbsp;|&nbsp;<a href="#install">Install</a> · <a href="#usage">Usage</a> · <a href="https://github.com/exec-cmd/insales-scraper/releases">Releases</a>
-</p>
-
+  <p>
+    <strong>English</strong> · <a href="README.RU.md">Русский</a>
+    &nbsp;|&nbsp;
+    <a href="#install">Install</a> · <a href="#usage">Usage</a> · <a href="https://github.com/exec-cmd/insales-scraper/releases">Releases</a>
+  </p>
 </div>
 
 ## About
@@ -58,31 +57,31 @@ The installer checks for [uv](https://docs.astral.sh/uv/) (offering to install i
 Requires Python 3.13+ and [uv](https://docs.astral.sh/uv/).
 
 - **From a GitHub Release wheel:** download `insales_scraper-<version>-py3-none-any.whl` from [Releases](https://github.com/exec-cmd/insales-scraper/releases) and run:
-  ```bash
+  ```sh
   uv tool install ./insales_scraper-<version>-py3-none-any.whl
   ```
 - **From a cloned repository (global tool):**
-  ```bash
+  ```sh
   uv tool install .
   inscrap run --help
   ```
 - **Build wheel locally:**
-  ```bash
+  ```sh
   uv build
   uv tool install dist/insales_scraper-1.3.0-py3-none-any.whl
   ```
 - **Run without installing (from a cloned repo):**
-  ```bash
+  ```sh
   uv run inscrap run https://shop.example.com -o products.xlsx
   ```
 - **Uninstall:**
-  ```bash
+  ```sh
   uv tool uninstall insales-scraper
   ```
 
 ## Usage
 
-```bash
+```sh
 inscrap run URL [OPTIONS]
 inscrap transport                       # list available HTTP transports
 inscrap install-service URL [OPTIONS]   # run as a systemd user service (Linux)
@@ -91,7 +90,7 @@ inscrap uninstall                       # remove that service
 
 You can pass either the store URL or a direct `sitemap.xml` URL. The output format follows the file extension (without `-o`, the result is saved to `output.json`):
 
-```bash
+```sh
 inscrap run https://shop.example.com -o products.json
 inscrap run https://shop.example.com -o products.csv
 inscrap run https://shop.example.com -o products.xlsx
@@ -119,7 +118,7 @@ inscrap run https://shop.example.com/sitemap.xml
 
 For large catalogs, raise concurrency gradually to avoid overloading the store:
 
-```bash
+```sh
 inscrap run https://shop.example.com -c 10 -r 3 -o catalog.csv
 ```
 
@@ -127,13 +126,13 @@ inscrap run https://shop.example.com -c 10 -r 3 -o catalog.csv
 
 `--count` runs the scrape several times in a row, waiting `--interval` seconds between runs. **Each run overwrites the output file**, so the file always holds the latest snapshot:
 
-```bash
+```sh
 inscrap run https://shop.example.com -o data/catalog.json --count 24 --interval 3600
 ```
 
 On Linux with systemd, `install-service` writes a user unit to `~/.config/systemd/user/inscrap.service`, enables it, and starts it right away (`inscrap` must be on `PATH`):
 
-```bash
+```sh
 inscrap install-service https://shop.example.com -o data/catalog.csv --count 24 --interval 3600
 inscrap uninstall
 ```

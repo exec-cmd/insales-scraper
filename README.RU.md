@@ -1,21 +1,20 @@
 <div align="center">
+  <img src="assets/logo.svg" alt="Логотип Inscrap" width="128" />
+  <h1>Inscrap</h1>
+  <p>Выгрузка каталога любого магазина на <a href="https://www.insales.ru/">InSales</a> в JSON, CSV, XLSX или TXT одной командой.</p>
 
-<h1>Inscrap</h1>
-<img src="assets/logo.svg" alt="Логотип Inscrap" width="128" />
+  <p>
+    <a href="https://github.com/exec-cmd/insales-scraper/actions/workflows/ci.yml"><img src="https://github.com/exec-cmd/insales-scraper/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+    <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.13%2B-3776AB?logo=python&logoColor=white" alt="Python 3.13+" /></a>
+    <a href="https://github.com/exec-cmd/insales-scraper/releases"><img src="https://img.shields.io/github/v/release/exec-cmd/insales-scraper" alt="Release" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/лицензия-MIT-lightgrey" alt="Лицензия: MIT" /></a>
+  </p>
 
-<p>Выгрузка каталога любого магазина на <a href="https://www.insales.ru/">InSales</a> в JSON, CSV, XLSX или TXT одной командой.</p>
-
-<p>
-  <a href="https://github.com/exec-cmd/insales-scraper/actions/workflows/ci.yml"><img src="https://github.com/exec-cmd/insales-scraper/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.13%2B-3776AB?logo=python&logoColor=white" alt="Python 3.13+" /></a>
-  <a href="https://github.com/exec-cmd/insales-scraper/releases"><img src="https://img.shields.io/github/v/release/exec-cmd/insales-scraper" alt="Release" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/лицензия-MIT-lightgrey" alt="Лицензия: MIT" /></a>
-</p>
-
-<p>
-  <a href="README.md">English</a> · <strong>Русский</strong>&nbsp;|&nbsp;<a href="#установка">Установка</a> · <a href="#использование">Использование</a> · <a href="https://github.com/exec-cmd/insales-scraper/releases">Релизы</a>
-</p>
-
+  <p>
+    <a href="README.md">English</a> · <strong>Русский</strong>
+    &nbsp;|&nbsp;
+    <a href="#установка">Установка</a> · <a href="#использование">Использование</a> · <a href="https://github.com/exec-cmd/insales-scraper/releases">Релизы</a>
+  </p>
 </div>
 
 ## О программе
@@ -58,31 +57,31 @@ irm https://raw.githubusercontent.com/exec-cmd/insales-scraper/main/install.ps1 
 Требуются Python 3.13+ и [uv](https://docs.astral.sh/uv/).
 
 - **Из wheel-файла в GitHub Releases:** скачайте `insales_scraper-<версия>-py3-none-any.whl` со страницы [Релизов](https://github.com/exec-cmd/insales-scraper/releases) и выполните:
-  ```bash
+  ```sh
   uv tool install ./insales_scraper-<версия>-py3-none-any.whl
   ```
 - **Из клонированного репозитория (глобальный инструмент):**
-  ```bash
+  ```sh
   uv tool install .
   inscrap run --help
   ```
 - **Локальная сборка wheel:**
-  ```bash
+  ```sh
   uv build
   uv tool install dist/insales_scraper-1.3.0-py3-none-any.whl
   ```
 - **Запуск без установки (из клонированного репозитория):**
-  ```bash
+  ```sh
   uv run inscrap run https://shop.example.com -o products.xlsx
   ```
 - **Удаление:**
-  ```bash
+  ```sh
   uv tool uninstall insales-scraper
   ```
 
 ## Использование
 
-```bash
+```sh
 inscrap run URL [OPTIONS]
 inscrap transport                        # список доступных HTTP-транспортов
 inscrap install-service URL [OPTIONS]    # запуск как сервис systemd (Linux)
@@ -91,7 +90,7 @@ inscrap uninstall                        # удалить этот сервис
 
 Можно передать как адрес магазина, так и прямую ссылку на `sitemap.xml`. Формат результата определяется расширением файла (без `-o` результат сохраняется в `output.json`):
 
-```bash
+```sh
 inscrap run https://shop.example.com -o products.json
 inscrap run https://shop.example.com -o products.csv
 inscrap run https://shop.example.com -o products.xlsx
@@ -119,7 +118,7 @@ inscrap run https://shop.example.com/sitemap.xml
 
 Для большого каталога повышайте параллелизм постепенно, чтобы не перегружать магазин:
 
-```bash
+```sh
 inscrap run https://shop.example.com -c 10 -r 3 -o catalog.csv
 ```
 
@@ -127,13 +126,13 @@ inscrap run https://shop.example.com -c 10 -r 3 -o catalog.csv
 
 `--count` выполняет выгрузку несколько раз подряд с паузой `--interval` секунд. **Каждый запуск перезаписывает выходной файл**, поэтому в нём всегда последний снимок:
 
-```bash
+```sh
 inscrap run https://shop.example.com -o data/catalog.json --count 24 --interval 3600
 ```
 
 В Linux с systemd `install-service` записывает пользовательский юнит в `~/.config/systemd/user/inscrap.service`, включает и сразу запускает его (команда `inscrap` должна быть в `PATH`):
 
-```bash
+```sh
 inscrap install-service https://shop.example.com -o data/catalog.csv --count 24 --interval 3600
 inscrap uninstall
 ```
